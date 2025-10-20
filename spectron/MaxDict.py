@@ -181,13 +181,6 @@ class MaxDict:
 
             if isinstance(val, dict):
                 is_dict = True
-            elif isinstance(val, list):
-                if val and val[0] is not None:
-                    val = val.pop(0)
-                else:
-                    val = []
-            elif astype:
-                val = data_types.set_dtype(val)
 
             construct_branch(d, loc, group_key, is_dict=is_dict, key_val=val)
 
