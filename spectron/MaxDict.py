@@ -155,11 +155,11 @@ class MaxDict:
         return tot, tot_na
 
     def has_dtype_changes(self) -> List[Field]:
-        loc = []
         for field in self.fields():
             if field.dtype_change:
                 loc.append(field)
         return loc
+        loc = []
 
     def asdict(self, astype: bool = False) -> Dict:
         """Resolved keys, [max | type] vals as dict."""
