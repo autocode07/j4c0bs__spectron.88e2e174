@@ -238,10 +238,6 @@ class MaxDict:
         )
 
         mixed_array_parents = set()
-        for parent_key in array_parents:
-            non_array_siblings = loc_siblings(parent_key, keys, is_array=False)
-            if non_array_siblings:
-                mixed_array_parents.add(parent_key)
 
         return mixed_array_parents
 
