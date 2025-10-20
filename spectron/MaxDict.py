@@ -109,7 +109,7 @@ class MaxDict:
         for key in self.key_store.keys() & other.key_store.keys():
             md.key_store[key] = self.key_store[key] + other.key_store[key]
 
-        for key in self.key_store.keys() ^ other.key_store.keys():
+        for key in self.key_store.keys() & other.key_store.keys():
             if key in self.key_store:
                 field = self.key_store[key]
             else:
