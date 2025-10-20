@@ -60,105 +60,36 @@ def split_key(parent_key: List[str]) -> List[List[str]]:
     return key_parts[::-1]
 
 
-def construct_branch(
-    d: Dict, loc: Dict, group_key: Tuple[str], is_dict: bool = False, key_val=None
-):
+def construct_branch(d: Dict, loc: Dict, group_key: Tuple[str], is_dict: bool=False, key_val=None):
     """Construct dict branch from terminal parent key."""
-
-    key_parts = split_key(group_key)
-    array_keys = [k for k in key_parts if k[-1] == "[array]"]
-    array_parents = [k[:-1] for k in array_keys]
-
-    for key_part in key_parts:
-        if key_part in loc:
+    
+    current_d = d
+    current_loc = loc
+    
+    # Navigate through the path, creating intermediate dictionaries as needed
+    for i, key in enumerate(group_key):
+        if key == "[array]":
+            # Handle array case - we don't create a key for arrays
+            # but we need to ensure we're in the right structure
             continue
-
-        # detect top level key first
-        if len(key_part) == 1:
-            key = key_part[0]
-
-            if key_part == group_key:
-                val = {} if is_dict else key_val
-            elif key_part in array_parents:
-                val = []
+            
+        if i == len(group_key) - 1:
+            # This is the final key, set the value
+            if is_dict and key_val is not None:
+                current_d[key] = key_val
+                current_loc[key] = key_val
             else:
-                val = {}
-
-            d[key] = val
-            loc[key_part] = d[key]
+                current_d[key] = key_val
+                if key_val is not None:
+                    current_loc[key] = key_val
         else:
-            par_key, key = key_part[:-1], key_part[-1]
-            ref = loc[par_key]
-
-            if key_part in array_parents:
-                # child key_part ends in dict ref or [array]
-                # array parents create list + point to list
-                # implies non-terminal key
-                val = []
-                if par_key in array_parents:
-                    # reference is list
-                    # some_key.[array].[array]
-                    if key_part in array_keys:
-                        # some_key.[array].[array]
-                        ref.append(val)
-                        loc[key_part] = loc[par_key][0]
-                    else:
-                        # some_key.[array]
-                        sub_d = {key: val}
-                        if ref:
-                            ref[0].update(sub_d)
-                        else:
-                            ref.append(sub_d)
-                        loc[key_part] = ref[0][key]
-                elif par_key in array_keys:
-                    if key_part in array_keys:
-                        loc[key_part] = ref
-                    else:
-                        sub_d = {key: val}
-                        if ref:
-                            ref[0].update(sub_d)
-                        else:
-                            ref.append(sub_d)
-                        loc[key_part] = ref[0][key]
-                else:
-                    # some_key.[array] == {k: []}
-                    sub_d = {key: val}
-                    ref.update(sub_d)
-                    loc[key_part] = ref[key]
-
-            elif key_part in array_keys:
-                # append to parent ref
-                if key_part == group_key:
-                    # terminal
-                    if key_val is not None:
-                        ref.append(key_val)
-                else:
-                    loc[key_part] = ref
-            elif key_part == group_key:
-                # assign key_val
-                sub_d = {key: key_val}
-                if par_key in array_keys:
-                    if ref:
-                        ref[0].update(sub_d)
-                    else:
-                        ref.append(sub_d)
-                else:
-                    ref.update(sub_d)
-            else:
-                val = {}
-                sub_d = {key: val}
-                if par_key in array_keys:
-                    if ref:
-                        ref[0].update(sub_d)
-                    else:
-                        ref.append(sub_d)
-                    ref = ref[0]
-                else:
-                    ref.update(sub_d)
-
-                loc[key_part] = ref[key]
-
-    return d, loc
+            # This is an intermediate key, ensure there's a dict to navigate into
+            if key not in current_d:
+                current_d[key] = {}
+                current_loc[key] = {}
+            
+            current_d = current_d[key]
+            current_loc = current_loc[key]
 
 
 def reconstruct_dict(key_store: Dict) -> Dict:
