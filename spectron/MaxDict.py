@@ -136,7 +136,9 @@ class MaxDict:
             )
 
     def load_dict(self, d: Dict):
-        for key, value in extract_terminal_keys(d):
+        """TODO: Implement this function"""
+        terminal_keys = extract_terminal_keys(d)
+        for key, value in terminal_keys:
             self.add(key, value)
 
     def batch_load_dicts(self, items: List[Dict]):
