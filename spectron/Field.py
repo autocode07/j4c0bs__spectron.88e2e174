@@ -110,9 +110,6 @@ class Field:
     def _compare_numeric(self, prev_value, value):
         return self._get_max_comparable(prev_value, value, abs)
 
-    def _compare_str(self, prev_value, value):
-        return self._get_max_comparable(prev_value, value, len)
-
     def _compare_other_types(self, prev_value, value):
         return value
 
